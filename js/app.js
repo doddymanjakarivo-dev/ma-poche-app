@@ -1,12 +1,18 @@
-/* ==========================================
-   MA POCHE - MOTEUR FINANCIER
-========================================== */
-
-const client = window.supabaseClient;
-
 const CATEGORIES = {
-    revenu: [ ... ],
-    depense: [ ... ]
+    revenu: [
+        "Salaire",
+        "Commerce",
+        "Activités secondaires",
+        "Autres revenus"
+    ],
+    depense: [
+        "Nourriture et provisions",
+        "Loyer",
+        "Eau et électricité",
+        "Transport",
+        "Santé",
+        "Éducation",
+        "Vêtements",
+        "Autres dépenses"
+    ]
 };
-
-// ... le reste de votre code inchangé
