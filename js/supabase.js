@@ -1,8 +1,6 @@
+const SUPABASE_URL = "https://wtpwsupeizzgjfmnmglf.supabase.co";
 
-/* MA POCHE - INITIALISATION SUPABASE */
-
-const SUPABASE_URL = "https://oskumfmxyuugtmotnwlx.supabase.co";
-const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_v2rlxXYKljrHKNUJ074Kew_rv17OImB";
+const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_F25qSVImZ9UqYrpoSUShbw_GOUbv8mw";
 
 window.supabaseClient = window.supabase.createClient(
     SUPABASE_URL,
