@@ -4,30 +4,78 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#14532d">
-    <title>MA POCHE</title>
+    <meta name="theme-color" content="#07110D">
+    <title>MA POCHE — Finance personnelle</title>
+
     <link rel="stylesheet" href="css/style.css">
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="js/supabase.js" defer></script>
+    <script src="js/app.js" defer></script>
 </head>
+
 <body>
 
 <header class="header">
-    <div>
-        <h1>MA POCHE</h1>
-        <p>Votre argent, votre contrôle.</p>
+    <div class="brand">
+        <div class="brand-icon">MP</div>
+        <div>
+            <h1>MA POCHE<span>.</span></h1>
+            <p>VOTRE ARGENT, VOTRE CONTRÔLE</p>
+        </div>
     </div>
+    <button id="logout-btn" class="secondary-button hidden"
+        onclick="deconnecter()">Déconnexion</button>
     <div class="avatar">MP</div>
 </header>
 
 <main class="container">
 
-    <section id="accueil">
+    <!-- AUTHENTIFICATION -->
+    <section id="auth-section" class="page">
         <div class="welcome">
-            <p>Bonjour 👋</p>
-            <h2>Bienvenue dans votre espace financier</h2>
+            <p class="eyebrow">BIENVENUE SUR MA POCHE</p>
+            <h2>Gérez votre argent intelligemment.</h2>
+            <p>Votre espace personnel de gestion financière.</p>
+        </div>
+
+        <div class="card form-card">
+            <h3 id="auth-title">Connexion</h3>
+
+            <label for="auth-email">Adresse e-mail</label>
+            <input type="email" id="auth-email"
+                placeholder="votre@email.com" autocomplete="email">
+
+            <label for="auth-password">Mot de passe</label>
+            <input type="password" id="auth-password"
+                placeholder="Votre mot de passe"
+                autocomplete="current-password">
+
+            <button class="main-button full-button"
+                onclick="connexion()">
+                Se connecter
+            </button>
+
+            <button class="secondary-button full-button"
+                onclick="inscription()">
+                Créer un compte
+            </button>
+
+            <p id="auth-message" class="muted"></p>
+        </div>
+    </section>
+
+    <!-- ACCUEIL -->
+    <section id="accueil" class="page hidden">
+
+        <div class="welcome">
+            <p class="eyebrow">ESPACE PERSONNEL</p>
+            <h2>Bonjour 👋</h2>
+            <p>Voici la situation de vos finances.</p>
         </div>
 
         <div class="balance-card">
-            <p>Solde disponible</p>
+            <p class="eyebrow">SOLDE DISPONIBLE</p>
             <h2 id="solde">0 Ar</h2>
 
             <div class="balance-details">
@@ -44,19 +92,24 @@
 
         <div class="savings-card">
             <div>
-                <p>Épargne totale</p>
+                <p>ÉPARGNE TOTALE</p>
                 <h2 id="epargne">0 Ar</h2>
             </div>
-            <span class="savings-icon">💰</span>
+            <span class="big-icon">💰</span>
         </div>
 
         <section class="section">
-            <h3>Mon budget</h3>
-            <div class="budget-card">
-                <label>Budget mensuel (Ar)</label>
+            <div class="section-heading">
+                <h3>Mon budget</h3>
+            </div>
+
+            <div class="card">
+                <label for="budget-saisie">Budget mensuel en Ariary</label>
                 <input type="number" id="budget-saisie"
-                    placeholder="Exemple : 500000" min="0">
-                <button class="main-button" onclick="enregistrerBudget()">
+                    min="1" placeholder="Exemple : 500000">
+
+                <button class="main-button full-button"
+                    onclick="enregistrerBudget()">
                     Enregistrer mon budget
                 </button>
 
@@ -64,50 +117,77 @@
                     <span>Budget restant</span>
                     <strong id="reste-budget">Non défini</strong>
                 </div>
+
                 <div class="progress">
                     <div class="progress-fill" id="progression"></div>
                 </div>
-                <p id="budget-info">Définissez votre budget mensuel.</p>
+
+                <p id="budget-info" class="muted">
+                    Définissez votre budget mensuel.
+                </p>
             </div>
         </section>
 
         <section class="section">
-            <h3>Accès rapide</h3>
+            <h3>Actions rapides</h3>
+
             <div class="quick-actions">
                 <button onclick="ouvrirFormulaire('revenu')">
                     <span>💵</span>Ajouter un revenu
                 </button>
+
                 <button onclick="ouvrirFormulaire('depense')">
                     <span>💸</span>Ajouter une dépense
                 </button>
+
                 <button onclick="afficherOperations()">
                     <span>📋</span>Historique
                 </button>
+
                 <button onclick="afficherComptes()">
                     <span>🏦</span>Trésorerie
                 </button>
             </div>
         </section>
+
+        <section class="section">
+            <div class="section-heading">
+                <h3>Dernières opérations</h3>
+                <button class="text-button"
+                    onclick="afficherOperations()">Tout voir →</button>
+            </div>
+
+            <div id="dernieres-operations" class="card">
+                <p class="muted">Aucune opération.</p>
+            </div>
+        </section>
     </section>
 
-    <section id="formulaire-section" class="section hidden">
-        <h2 id="titre-formulaire">Nouvelle opération</h2>
+    <!-- FORMULAIRE -->
+    <section id="formulaire-section" class="page hidden">
 
-        <div class="form-card">
-            <label>Type d'opération</label>
+        <div class="page-heading">
+            <p class="eyebrow">GESTION FINANCIÈRE</p>
+            <h2 id="titre-formulaire">Nouvelle opération</h2>
+            <p>Remplissez les informations ci-dessous.</p>
+        </div>
+
+        <div class="card form-card">
+
+            <label for="type">Type d'opération</label>
             <select id="type" onchange="changerCategories()">
                 <option value="revenu">Revenu</option>
                 <option value="depense">Dépense</option>
             </select>
 
-            <label>Catégorie</label>
+            <label for="categorie">Catégorie</label>
             <select id="categorie"></select>
 
-            <label>Montant en Ariary</label>
+            <label for="montant">Montant en Ariary</label>
             <input type="number" id="montant"
-                placeholder="Exemple : 50000" min="1">
+                min="1" placeholder="Exemple : 50000">
 
-            <label>Compte</label>
+            <label for="compte">Compte concerné</label>
             <select id="compte">
                 <option value="liquide">Argent liquide</option>
                 <option value="banque">Banque</option>
@@ -115,50 +195,136 @@
                 <option value="epargne">Épargne</option>
             </select>
 
-            <label>Date</label>
+            <label for="date-operation">Date</label>
             <input type="date" id="date-operation">
 
-            <label>Note (facultatif)</label>
+            <label for="note">Note facultative</label>
             <input type="text" id="note"
                 placeholder="Exemple : Salaire du mois">
 
-            <button class="main-button" onclick="enregistrerOperation()">
+            <button class="main-button full-button"
+                onclick="enregistrerOperation()">
                 Enregistrer l'opération
             </button>
 
-            <button class="cancel-button" onclick="retourAccueil()">
+            <button class="secondary-button full-button"
+                onclick="retourAccueil()">
                 Annuler
             </button>
         </div>
     </section>
 
-    <section id="operations-section" class="section hidden">
-        <h2>Historique des opérations</h2>
-        <div id="historique" class="history-card"></div>
+    <!-- HISTORIQUE -->
+    <section id="operations-section" class="page hidden">
+        <div class="page-heading">
+            <p class="eyebrow">TRANSACTIONS</p>
+            <h2>Historique</h2>
+        </div>
+
+        <button class="main-button"
+            onclick="ouvrirFormulaire('revenu')">
+            + Nouvelle opération
+        </button>
+
+        <div id="historique" class="card history-card"></div>
     </section>
 
-    <section id="comptes-section" class="section hidden">
-        <h2>Ma trésorerie</h2>
-        <div id="liste-comptes"></div>
+    <!-- COMPTES -->
+    <section id="comptes-section" class="page hidden">
+        <div class="page-heading">
+            <p class="eyebrow">VUE D'ENSEMBLE</p>
+            <h2>Ma trésorerie</h2>
+        </div>
+
+        <div id="liste-comptes" class="accounts-grid"></div>
+    </section>
+
+    <!-- RECAPITULATIF -->
+    <section id="recap-section" class="page hidden">
+
+        <div class="page-heading">
+            <p class="eyebrow">ANALYSE FINANCIÈRE</p>
+            <h2>Récapitulatif</h2>
+        </div>
+
+        <div class="card">
+            <label for="mois-recap">Mois à analyser</label>
+            <input type="month" id="mois-recap"
+                onchange="afficherRecap()">
+        </div>
+
+        <div class="balance-card recap-total">
+            <p class="eyebrow">TOTAL DES DÉPENSES</p>
+            <h2 id="total-recap">0 Ar</h2>
+        </div>
+
+        <div class="card">
+            <h3>Dépenses par catégorie</h3>
+
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Catégorie</th>
+                            <th>Montant</th>
+                            <th>Part</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="tableau-recap">
+                        <tr>
+                            <td colspan="3">Aucune dépense.</td>
+                        </tr>
+                    </tbody>
+
+                    <tfoot>
+                        <tr>
+                            <th>TOTAL</th>
+                            <th id="total-tableau">0 Ar</th>
+                            <th>100 %</th>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+        </div>
+
+        <div class="card">
+            <h3>Répartition des dépenses</h3>
+            <div id="barres-recap" class="recap-bars"></div>
+        </div>
     </section>
 
 </main>
 
-<nav class="bottom-nav">
-    <button class="nav-item active" onclick="changerPage('accueil', this)">
-        <span>🏠</span>Accueil
+<!-- NAVIGATION -->
+<nav class="bottom-nav hidden" id="navigation">
+
+    <button class="nav-item active"
+        onclick="changerPage('accueil', this)">
+        <span>⌂</span>Accueil
     </button>
-    <button class="nav-item" onclick="changerPage('operations', this)">
-        <span>📋</span>Opérations
+
+    <button class="nav-item"
+        onclick="changerPage('operations', this)">
+        <span>≡</span>Opérations
     </button>
-    <button class="nav-item" onclick="changerPage('comptes', this)">
-        <span>🏦</span>Trésorerie
+
+    <button class="nav-item"
+        onclick="changerPage('comptes', this)">
+        <span>▣</span>Comptes
     </button>
-    <button class="nav-item" onclick="ouvrirFormulaire('revenu')">
-        <span>＋</span>Ajouter
+
+    <button class="nav-item"
+        onclick="changerPage('recap', this)">
+        <span>◈</span>Récap
     </button>
+
+    <button class="nav-item add-nav"
+        onclick="ouvrirFormulaire('revenu')">
+        <span>+</span>Ajouter
+    </button>
+
 </nav>
 
-<script src="js/app.js"></script>
 </body>
 </html>
