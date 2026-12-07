@@ -1,0 +1,164 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#14532d">
+    <title>MA POCHE</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<header class="header">
+    <div>
+        <h1>MA POCHE</h1>
+        <p>Votre argent, votre contrôle.</p>
+    </div>
+    <div class="avatar">MP</div>
+</header>
+
+<main class="container">
+
+    <section id="accueil">
+        <div class="welcome">
+            <p>Bonjour 👋</p>
+            <h2>Bienvenue dans votre espace financier</h2>
+        </div>
+
+        <div class="balance-card">
+            <p>Solde disponible</p>
+            <h2 id="solde">0 Ar</h2>
+
+            <div class="balance-details">
+                <div>
+                    <span>Revenus du mois</span>
+                    <strong id="revenus">0 Ar</strong>
+                </div>
+                <div>
+                    <span>Dépenses du mois</span>
+                    <strong id="depenses">0 Ar</strong>
+                </div>
+            </div>
+        </div>
+
+        <div class="savings-card">
+            <div>
+                <p>Épargne totale</p>
+                <h2 id="epargne">0 Ar</h2>
+            </div>
+            <span class="savings-icon">💰</span>
+        </div>
+
+        <section class="section">
+            <h3>Mon budget</h3>
+            <div class="budget-card">
+                <label>Budget mensuel (Ar)</label>
+                <input type="number" id="budget-saisie"
+                    placeholder="Exemple : 500000" min="0">
+                <button class="main-button" onclick="enregistrerBudget()">
+                    Enregistrer mon budget
+                </button>
+
+                <div class="budget-line">
+                    <span>Budget restant</span>
+                    <strong id="reste-budget">Non défini</strong>
+                </div>
+                <div class="progress">
+                    <div class="progress-fill" id="progression"></div>
+                </div>
+                <p id="budget-info">Définissez votre budget mensuel.</p>
+            </div>
+        </section>
+
+        <section class="section">
+            <h3>Accès rapide</h3>
+            <div class="quick-actions">
+                <button onclick="ouvrirFormulaire('revenu')">
+                    <span>💵</span>Ajouter un revenu
+                </button>
+                <button onclick="ouvrirFormulaire('depense')">
+                    <span>💸</span>Ajouter une dépense
+                </button>
+                <button onclick="afficherOperations()">
+                    <span>📋</span>Historique
+                </button>
+                <button onclick="afficherComptes()">
+                    <span>🏦</span>Trésorerie
+                </button>
+            </div>
+        </section>
+    </section>
+
+    <section id="formulaire-section" class="section hidden">
+        <h2 id="titre-formulaire">Nouvelle opération</h2>
+
+        <div class="form-card">
+            <label>Type d'opération</label>
+            <select id="type" onchange="changerCategories()">
+                <option value="revenu">Revenu</option>
+                <option value="depense">Dépense</option>
+            </select>
+
+            <label>Catégorie</label>
+            <select id="categorie"></select>
+
+            <label>Montant en Ariary</label>
+            <input type="number" id="montant"
+                placeholder="Exemple : 50000" min="1">
+
+            <label>Compte</label>
+            <select id="compte">
+                <option value="liquide">Argent liquide</option>
+                <option value="banque">Banque</option>
+                <option value="mobile">Mobile Money</option>
+                <option value="epargne">Épargne</option>
+            </select>
+
+            <label>Date</label>
+            <input type="date" id="date-operation">
+
+            <label>Note (facultatif)</label>
+            <input type="text" id="note"
+                placeholder="Exemple : Salaire du mois">
+
+            <button class="main-button" onclick="enregistrerOperation()">
+                Enregistrer l'opération
+            </button>
+
+            <button class="cancel-button" onclick="retourAccueil()">
+                Annuler
+            </button>
+        </div>
+    </section>
+
+    <section id="operations-section" class="section hidden">
+        <h2>Historique des opérations</h2>
+        <div id="historique" class="history-card"></div>
+    </section>
+
+    <section id="comptes-section" class="section hidden">
+        <h2>Ma trésorerie</h2>
+        <div id="liste-comptes"></div>
+    </section>
+
+</main>
+
+<nav class="bottom-nav">
+    <button class="nav-item active" onclick="changerPage('accueil', this)">
+        <span>🏠</span>Accueil
+    </button>
+    <button class="nav-item" onclick="changerPage('operations', this)">
+        <span>📋</span>Opérations
+    </button>
+    <button class="nav-item" onclick="changerPage('comptes', this)">
+        <span>🏦</span>Trésorerie
+    </button>
+    <button class="nav-item" onclick="ouvrirFormulaire('revenu')">
+        <span>＋</span>Ajouter
+    </button>
+</nav>
+
+<script src="js/app.js"></script>
+</body>
+</html>
