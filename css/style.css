@@ -604,3 +604,107 @@ tfoot th {
         padding: 16px 12px;
     }
 }
+
+
+/* ==========================================
+   FILTRES ET TABLEAUX
+========================================== */
+
+.filtres-card {
+    padding: 1rem;
+}
+
+.filtres-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 0.8rem;
+    margin-bottom: 0.8rem;
+}
+
+.filtres-grid label {
+    font-size: 0.8rem;
+    margin-bottom: 0.3rem;
+    display: block;
+}
+
+.filtres-grid select,
+.filtre-dates input {
+    width: 100%;
+    padding: 0.6rem;
+    border-radius: 8px;
+    border: 1px solid rgba(255,255,255,0.15);
+    background: rgba(255,255,255,0.05);
+    color: inherit;
+    font-size: 0.9rem;
+}
+
+.filtre-dates {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.8rem;
+    margin-top: 0.8rem;
+}
+
+.table-wrapper {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+}
+
+.table-wrapper table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.85rem;
+    min-width: 600px;
+}
+
+.table-wrapper thead th {
+    text-align: left;
+    padding: 0.6rem 0.5rem;
+    border-bottom: 2px solid rgba(118,255,208,0.3);
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: rgba(255,255,255,0.7);
+    white-space: nowrap;
+}
+
+.table-wrapper tbody td {
+    padding: 0.6rem 0.5rem;
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+    vertical-align: middle;
+}
+
+.table-wrapper tbody tr:hover {
+    background: rgba(118,255,208,0.05);
+}
+
+.table-wrapper tfoot th {
+    padding: 0.7rem 0.5rem;
+    border-top: 2px solid rgba(118,255,208,0.3);
+    font-size: 0.85rem;
+    white-space: nowrap;
+}
+
+.table-wrapper tfoot th:first-child {
+    text-align: right;
+}
+
+@media (max-width: 600px) {
+    .filtres-grid {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .filtre-dates {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .table-wrapper table {
+        font-size: 0.75rem;
+    }
+
+    .table-wrapper thead th,
+    .table-wrapper tbody td,
+    .table-wrapper tfoot th {
+        padding: 0.4rem 0.3rem;
+    }
+}
