@@ -369,9 +369,16 @@ function changerPage(page, bouton) {
         afficherOperations();
     } else if (page === "comptes") {
         afficherComptes();
+    } else if (page === "recap") {
+        document.getElementById("recap-section")
+            .classList.remove("hidden");
+
+        afficherRecap();
     } else {
         document.getElementById("accueil")
             .classList.remove("hidden");
+
+        afficherOperationsAccueil();
     }
 
     document.querySelectorAll(".nav-item").forEach(element => {
