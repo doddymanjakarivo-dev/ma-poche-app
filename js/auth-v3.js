@@ -1,6 +1,6 @@
 /* ==========================================
    MA POCHE - AUTHENTIFICATION SUPABASE
-   Version 3.1 - Trigger automatique
+   Version 3.2 - Trigger uniquement (sans insertion manuelle)
 ========================================== */
 
 let modeAuth = "login";
@@ -130,7 +130,7 @@ async function inscription() {
 
     afficherMessage("Création de votre compte...");
     try {
-        // On envoie les infos dans "data" pour que le Trigger Supabase les récupère
+        // Envoi des données au Trigger Supabase (qui créera le profil automatiquement)
         const { data, error } = await window.supabaseClient.auth.signUp({
             email, password,
             options: { 
@@ -144,6 +144,8 @@ async function inscription() {
             }
         });
         if (error) throw error;
+
+        // L'insertion manuelle a été supprimée, le Trigger s'en occupe.
 
         if (data.session) {
             await appliquerSession(data.session);
