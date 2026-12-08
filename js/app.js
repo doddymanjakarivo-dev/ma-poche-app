@@ -1,7 +1,6 @@
-
 /* ==========================================
    MA POCHE - MOTEUR PRINCIPAL
-   Version 1.0
+   Version 1.1
 ========================================== */
 
 const CATEGORIES = {
@@ -36,13 +35,8 @@ let budgetMensuel = {};
 // Charger les données enregistrées
 function chargerDonnees() {
     try {
-        operations = JSON.parse(
-            localStorage.getItem("maPocheOperations")
-        ) || [];
-
-        budgetMensuel = JSON.parse(
-            localStorage.getItem("maPocheBudgets")
-        ) || {};
+        operations = JSON.parse(localStorage.getItem("maPocheOperations")) || [];
+        budgetMensuel = JSON.parse(localStorage.getItem("maPocheBudgets")) || {};
     } catch (erreur) {
         console.error("Erreur de chargement :", erreur);
         operations = [];
@@ -52,15 +46,8 @@ function chargerDonnees() {
 
 // Sauvegarder les données
 function sauvegarderDonnees() {
-    localStorage.setItem(
-        "maPocheOperations",
-        JSON.stringify(operations)
-    );
-
-    localStorage.setItem(
-        "maPocheBudgets",
-        JSON.stringify(budgetMensuel)
-    );
+    localStorage.setItem("maPocheOperations", JSON.stringify(operations));
+    localStorage.setItem("maPocheBudgets", JSON.stringify(budgetMensuel));
 }
 
 // Formatage des Ariary
@@ -74,10 +61,7 @@ function formatAr(montant) {
 function dateAujourdHui() {
     const maintenant = new Date();
     const decalage = maintenant.getTimezoneOffset() * 60000;
-
-    return new Date(maintenant - decalage)
-        .toISOString()
-        .slice(0, 10);
+    return new Date(maintenant - decalage).toISOString().slice(0, 10);
 }
 
 // Mois actuel
@@ -89,12 +73,7 @@ function moisActuel() {
 function soldeCompte(compte) {
     return operations.reduce((total, operation) => {
         if (operation.compte !== compte) return total;
-
-        return total + (
-            operation.type === "revenu"
-                ? operation.montant
-                : -operation.montant
-        );
+        return total + (operation.type === "revenu" ? operation.montant : -operation.montant);
     }, 0);
 }
 
@@ -105,7 +84,6 @@ function calculerSoldes() {
 
     operations.forEach(operation => {
         if (!operation.date.startsWith(moisActuel())) return;
-
         if (operation.type === "revenu") {
             revenus += operation.montant;
         } else {
@@ -113,24 +91,13 @@ function calculerSoldes() {
         }
     });
 
-    const argentDisponible =
-        soldeCompte("liquide") +
-        soldeCompte("banque") +
-        soldeCompte("mobile");
-
+    const argentDisponible = soldeCompte("liquide") + soldeCompte("banque") + soldeCompte("mobile");
     const epargne = soldeCompte("epargne");
 
-    document.getElementById("solde").textContent =
-        formatAr(argentDisponible);
-
-    document.getElementById("revenus").textContent =
-        formatAr(revenus);
-
-    document.getElementById("depenses").textContent =
-        formatAr(depenses);
-
-    document.getElementById("epargne").textContent =
-        formatAr(epargne);
+    document.getElementById("solde").textContent = formatAr(argentDisponible);
+    document.getElementById("revenus").textContent = formatAr(revenus);
+    document.getElementById("depenses").textContent = formatAr(depenses);
+    document.getElementById("epargne").textContent = formatAr(epargne);
 
     afficherBudget(depenses);
 }
@@ -139,9 +106,7 @@ function calculerSoldes() {
 function changerCategories() {
     const type = document.getElementById("type").value;
     const categorie = document.getElementById("categorie");
-
     categorie.innerHTML = "";
-
     CATEGORIES[type].forEach(nom => {
         const option = document.createElement("option");
         option.value = nom;
@@ -153,18 +118,10 @@ function changerCategories() {
 // Ouvrir le formulaire
 function ouvrirFormulaire(type = "revenu") {
     cacherToutesLesPages();
-
-    document.getElementById("formulaire-section")
-        .classList.remove("hidden");
-
+    document.getElementById("formulaire-section").classList.remove("hidden");
     document.getElementById("type").value = type;
-
-    document.getElementById("titre-formulaire").textContent =
-        type === "revenu" ? "Nouveau revenu" : "Nouvelle dépense";
-
-    document.getElementById("date-operation").value =
-        dateAujourdHui();
-
+    document.getElementById("titre-formulaire").textContent = type === "revenu" ? "Nouveau revenu" : "Nouvelle dépense";
+    document.getElementById("date-operation").value = dateAujourdHui();
     changerCategories();
 }
 
@@ -187,18 +144,8 @@ function enregistrerOperation() {
         return;
     }
 
-    const operation = {
-        id: Date.now() + Math.random(),
-        type,
-        categorie,
-        montant,
-        compte,
-        date,
-        note
-    };
-
+    const operation = { id: Date.now() + Math.random(), type, categorie, montant, compte, date, note };
     operations.push(operation);
-
     sauvegarderDonnees();
 
     document.getElementById("montant").value = "";
@@ -206,16 +153,13 @@ function enregistrerOperation() {
 
     calculerSoldes();
     afficherOperations();
-
     alert("Opération enregistrée avec succès !");
-
     retourAccueil();
 }
 
-// Afficher l'historique
+// Afficher l'historique (Tableau)
 function afficherOperations() {
     cacherToutesLesPages();
-
     const section = document.getElementById("operations-section");
     section.classList.remove("hidden");
 
@@ -224,47 +168,10 @@ function afficherOperations() {
     genererLignesTableau(liste, "historique-tableau", "total-operations");
 }
 
-    const liste = [...operations].sort((a, b) =>
-        b.date.localeCompare(a.date)
-    );
-
-    liste.forEach(operation => {
-        const ligne = document.createElement("div");
-        ligne.className = "history-item";
-
-        const informations = document.createElement("div");
-
-        const titre = document.createElement("strong");
-        titre.textContent = operation.categorie;
-
-        const detail = document.createElement("p");
-        detail.textContent =
-            operation.date + " • " +
-            COMPTES[operation.compte] +
-            (operation.note ? " • " + operation.note : "");
-
-        informations.append(titre, detail);
-
-        const montant = document.createElement("strong");
-
-        montant.textContent =
-            (operation.type === "revenu" ? "+ " : "- ") +
-            formatAr(operation.montant);
-
-        montant.style.color =
-            operation.type === "revenu" ? "#00E69A" : "#FF6376";
-
-        ligne.append(informations, montant);
-        historique.appendChild(ligne);
-    });
-}
-
 // Afficher la trésorerie
 function afficherComptes() {
     cacherToutesLesPages();
-
-    document.getElementById("comptes-section")
-        .classList.remove("hidden");
+    document.getElementById("comptes-section").classList.remove("hidden");
 
     const liste = document.getElementById("liste-comptes");
     liste.innerHTML = "";
@@ -286,9 +193,7 @@ function afficherComptes() {
 
 // Enregistrer le budget mensuel
 function enregistrerBudget() {
-    const montant = Number(
-        document.getElementById("budget-saisie").value
-    );
+    const montant = Number(document.getElementById("budget-saisie").value);
 
     if (!Number.isFinite(montant) || montant <= 0) {
         alert("Veuillez saisir un budget valide.");
@@ -296,28 +201,18 @@ function enregistrerBudget() {
     }
 
     budgetMensuel[moisActuel()] = montant;
-
     sauvegarderDonnees();
-
     document.getElementById("budget-saisie").value = "";
-
-    afficherBudget(
-        depensesDuMois()
-    );
-
+    afficherBudget(depensesDuMois());
     alert("Votre budget a été enregistré !");
 }
 
 // Calculer les dépenses du mois
 function depensesDuMois() {
     return operations.reduce((total, operation) => {
-        if (
-            operation.type === "depense" &&
-            operation.date.startsWith(moisActuel())
-        ) {
+        if (operation.type === "depense" && operation.date.startsWith(moisActuel())) {
             return total + operation.montant;
         }
-
         return total;
     }, 0);
 }
@@ -325,7 +220,6 @@ function depensesDuMois() {
 // Afficher le budget
 function afficherBudget(depenses) {
     const budget = budgetMensuel[moisActuel()];
-
     const reste = document.getElementById("reste-budget");
     const info = document.getElementById("budget-info");
     const progression = document.getElementById("progression");
@@ -338,17 +232,10 @@ function afficherBudget(depenses) {
     }
 
     const disponible = budget - depenses;
-    const pourcentage = Math.min(
-        (depenses / budget) * 100,
-        100
-    );
+    const pourcentage = Math.min((depenses / budget) * 100, 100);
 
     reste.textContent = formatAr(disponible);
-
-    info.textContent =
-        formatAr(depenses) + " dépensés sur " +
-        formatAr(budget);
-
+    info.textContent = formatAr(depenses) + " dépensés sur " + formatAr(budget);
     progression.style.width = pourcentage + "%";
 }
 
@@ -363,21 +250,15 @@ function changerPage(page, bouton) {
     cacherToutesLesPages();
 
     if (page === "operations") {
-        document.getElementById("operations-section")
-            .classList.remove("hidden");
-
+        document.getElementById("operations-section").classList.remove("hidden");
         afficherOperations();
     } else if (page === "comptes") {
         afficherComptes();
     } else if (page === "recap") {
-        document.getElementById("recap-section")
-            .classList.remove("hidden");
-
+        document.getElementById("recap-section").classList.remove("hidden");
         afficherRecap();
     } else {
-        document.getElementById("accueil")
-            .classList.remove("hidden");
-
+        document.getElementById("accueil").classList.remove("hidden");
         afficherOperationsAccueil();
     }
 
@@ -390,32 +271,21 @@ function changerPage(page, bouton) {
 
 function retourAccueil() {
     cacherToutesLesPages();
-
-    document.getElementById("accueil")
-        .classList.remove("hidden");
-
+    document.getElementById("accueil").classList.remove("hidden");
     document.querySelectorAll(".nav-item").forEach(element => {
         element.classList.remove("active");
     });
-
-    document.querySelector(".nav-item")
-        ?.classList.add("active");
+    document.querySelector(".nav-item")?.classList.add("active");
 }
 
 // Démarrage de l'application
 document.addEventListener("DOMContentLoaded", () => {
     chargerDonnees();
-
-    document.getElementById("date-operation").value =
-        dateAujourdHui();
-
+    document.getElementById("date-operation").value = dateAujourdHui();
     changerCategories();
-
     calculerSoldes();
     afficherOperations();
 });
-
-
 
 
 /* ==========================================
@@ -569,7 +439,6 @@ function afficherOperationsAccueil() {
 }
 
 
-
 /* ==========================================
    RÉCAPITULATIF
 ========================================== */
@@ -578,35 +447,27 @@ function afficherRecap() {
     const moisInput = document.getElementById("mois-recap");
     let mois = moisInput && moisInput.value ? moisInput.value : moisActuel();
 
-    // Si le champ est vide, on le pré-remplit avec le mois courant
     if (moisInput && !moisInput.value) {
         moisInput.value = mois;
     }
 
-    // Filtrer les dépenses du mois sélectionné
     const depensesMois = operations.filter(op =>
         op.type === "depense" && op.date.startsWith(mois)
     );
 
-    // Calcul du total
     const total = depensesMois.reduce((sum, op) => sum + op.montant, 0);
 
-    // Affichage du total
     const totalElement = document.getElementById("total-recap");
     if (totalElement) totalElement.textContent = formatAr(total);
 
-    // Regrouper par catégorie
     const parCategorie = {};
     depensesMois.forEach(op => {
         if (!parCategorie[op.categorie]) parCategorie[op.categorie] = 0;
         parCategorie[op.categorie] += op.montant;
     });
 
-    // Trier par montant décroissant
-    const categoriesTriees = Object.entries(parCategorie)
-        .sort((a, b) => b[1] - a[1]);
+    const categoriesTriees = Object.entries(parCategorie).sort((a, b) => b[1] - a[1]);
 
-    // Remplir le tableau par catégorie
     const tbody = document.getElementById("tableau-recap");
     const totalTableau = document.getElementById("total-tableau");
 
@@ -631,7 +492,6 @@ function afficherRecap() {
         }
     }
 
-    // Remplir les barres de répartition
     const barres = document.getElementById("barres-recap");
     if (barres) {
         barres.innerHTML = "";
@@ -643,7 +503,7 @@ function afficherRecap() {
                 const part = total > 0 ? (montant / total * 100) : 0;
                 const barre = document.createElement("div");
                 barre.className = "recap-bar-item";
-                barre.innerHTML = 
+                barre.innerHTML = `
                     <div class="recap-bar-label">
                         <span>${categorie}</span>
                         <span>${formatAr(montant)}</span>
@@ -657,15 +517,11 @@ function afficherRecap() {
         }
     }
 
-    // Remplir le détail des dépenses du mois
     const detailTbody = document.getElementById("detail-depenses-recap");
     const totalDetail = document.getElementById("total-detail-recap");
 
     if (detailTbody) {
-        const depensesTriees = [...depensesMois].sort((a, b) =>
-            b.date.localeCompare(a.date)
-        );
-
+        const depensesTriees = [...depensesMois].sort((a, b) => b.date.localeCompare(a.date));
         detailTbody.innerHTML = "";
 
         if (depensesTriees.length === 0) {
