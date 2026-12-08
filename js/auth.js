@@ -1,12 +1,44 @@
 /* ==========================================
    MA POCHE - AUTHENTIFICATION SUPABASE
+   Version 2.0 - Inscription détaillée
 ========================================== */
+
+let modeAuth = "login";
 
 function afficherMessage(message, erreur = false) {
     const element = document.getElementById("auth-message");
     if (!element) return;
     element.textContent = message;
     element.style.color = erreur ? "#FF7182" : "#76FFD0";
+}
+
+function basculerModeAuth() {
+    const loginFields = document.getElementById("auth-fields-login");
+    const registerFields = document.getElementById("auth-fields-register");
+    const submit = document.getElementById("auth-submit");
+    const toggle = document.getElementById("auth-toggle");
+    const title = document.getElementById("auth-title");
+
+    if (modeAuth === "login") {
+        modeAuth = "register";
+        loginFields.classList.add("hidden");
+        registerFields.classList.remove("hidden");
+        submit.textContent = "Créer mon compte";
+        toggle.textContent = "J'ai déjà un compte";
+        title.textContent = "Inscription";
+    } else {
+        modeAuth = "login";
+        loginFields.classList.remove("hidden");
+        registerFields.classList.add("hidden");
+        submit.textContent = "Se connecter";
+        toggle.textContent = "Créer un compte";
+        title.textContent = "Connexion";
+    }
+}
+
+function soumettreAuth() {
+    if (modeAuth === "login") connexion();
+    else inscription();
 }
 
 async function appliquerSession(session) {
@@ -25,10 +57,11 @@ async function appliquerSession(session) {
         navigation.classList.remove("hidden");
         logoutButton.classList.remove("hidden");
 
-        // Charger les données depuis Supabase AVANT d'afficher
         if (typeof chargerDonnees === "function") {
             await chargerDonnees();
         }
+
+        await afficherBienvenue();
 
         if (typeof calculerSoldes === "function") calculerSoldes();
         if (typeof afficherOperationsAccueil === "function") {
@@ -40,6 +73,26 @@ async function appliquerSession(session) {
         authSection.classList.remove("hidden");
         navigation.classList.add("hidden");
         logoutButton.classList.add("hidden");
+    }
+}
+
+async function afficherBienvenue() {
+    const { data: { user } } = await window.supabaseClient.auth.getUser();
+    if (!user) return;
+
+    const { data: profile } = await window.supabaseClient
+        .from('profiles')
+        .select('pseudo, prenom')
+        .eq('id', user.id)
+        .single();
+
+    const bienvenue = document.getElementById("bienvenue-message");
+    if (bienvenue && profile) {
+        const nomAffiche = profile.pseudo || profile.prenom || "utilisateur";
+        bienvenue.textContent = `Bienvenue, ${nomAffiche} !`;
+        bienvenue.classList.remove("animate-welcome");
+        void bienvenue.offsetWidth;
+        bienvenue.classList.add("animate-welcome");
     }
 }
 
@@ -64,7 +117,12 @@ async function connexion() {
 async function inscription() {
     const email = document.getElementById("auth-email").value.trim();
     const password = document.getElementById("auth-password").value;
-    if (!email || !password) {
+    const nom = document.getElementById("auth-nom").value.trim();
+    const prenom = document.getElementById("auth-prenom").value.trim();
+    const pseudo = document.getElementById("auth-pseudo").value.trim();
+    const telephone = document.getElementById("auth-telephone").value.trim();
+
+    if (!email || !password || !nom || !prenom || !pseudo || !telephone) {
         afficherMessage("Veuillez remplir tous les champs.", true);
         return;
     }
@@ -72,6 +130,7 @@ async function inscription() {
         afficherMessage("Le mot de passe doit contenir au moins 6 caractères.", true);
         return;
     }
+
     afficherMessage("Création de votre compte...");
     try {
         const { data, error } = await window.supabaseClient.auth.signUp({
@@ -79,6 +138,18 @@ async function inscription() {
             options: { emailRedirectTo: window.location.origin }
         });
         if (error) throw error;
+
+        if (data.user) {
+            const { error: profileError } = await window.supabaseClient
+                .from('profiles')
+                .insert({
+                    id: data.user.id,
+                    nom, prenom, pseudo, telephone, email
+                });
+
+            if (profileError) throw profileError;
+        }
+
         if (data.session) {
             await appliquerSession(data.session);
             afficherMessage("Compte créé avec succès !");

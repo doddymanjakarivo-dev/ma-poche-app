@@ -47,22 +47,38 @@
         <div class="card form-card">
             <h3 id="auth-title">Connexion</h3>
 
-            <label for="auth-email">Adresse e-mail</label>
-            <input type="email" id="auth-email"
-                placeholder="votre@email.com" autocomplete="email">
+            <div id="auth-fields-login">
+                <label for="auth-email">Adresse e-mail</label>
+                <input type="email" id="auth-email"
+                    placeholder="votre@email.com" autocomplete="email">
 
-            <label for="auth-password">Mot de passe</label>
-            <input type="password" id="auth-password"
-                placeholder="Votre mot de passe"
-                autocomplete="current-password">
+                <label for="auth-password">Mot de passe</label>
+                <input type="password" id="auth-password"
+                    placeholder="Votre mot de passe"
+                    autocomplete="current-password">
+            </div>
 
-            <button class="main-button full-button"
-                onclick="connexion()">
+            <div id="auth-fields-register" class="hidden">
+                <label for="auth-nom">Nom</label>
+                <input type="text" id="auth-nom" placeholder="Votre nom">
+
+                <label for="auth-prenom">Prénom</label>
+                <input type="text" id="auth-prenom" placeholder="Votre prénom">
+
+                <label for="auth-pseudo">Pseudo</label>
+                <input type="text" id="auth-pseudo" placeholder="Votre pseudo">
+
+                <label for="auth-telephone">Téléphone</label>
+                <input type="tel" id="auth-telephone" placeholder="Ex: 034 00 000 00">
+            </div>
+
+            <button class="main-button full-button" id="auth-submit"
+                onclick="soumettreAuth()">
                 Se connecter
             </button>
 
-            <button class="secondary-button full-button"
-                onclick="inscription()">
+            <button class="secondary-button full-button" id="auth-toggle"
+                onclick="basculerModeAuth()">
                 Créer un compte
             </button>
 
@@ -75,7 +91,7 @@
 
         <div class="welcome">
             <p class="eyebrow">ESPACE PERSONNEL</p>
-            <h2>Bonjour 👋</h2>
+            <h2 id="bienvenue-message" class="animate-welcome">Bonjour 👋</h2>
             <p>Voici la situation de vos finances.</p>
         </div>
 
@@ -129,7 +145,6 @@
             </div>
         </section>
 
-        <!-- TABLEAU COMPLET DES OPÉRATIONS (Accueil) -->
         <section class="section">
             <div class="section-heading">
                 <h3>Mes opérations</h3>
