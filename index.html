@@ -6,7 +6,6 @@
     <meta name="theme-color" content="#07110D">
     <title>MA POCHE — Finance personnelle</title>
 
-    <!-- PWA -->
     <link rel="manifest" href="./manifest.json">
     <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
     <link rel="icon" type="image/png" sizes="512x512" href="./icon-512.png">
@@ -156,15 +155,91 @@
             </div>
         </section>
 
+        <!-- TABLEAU COMPLET DES OPÉRATIONS (Accueil) -->
         <section class="section">
             <div class="section-heading">
-                <h3>Dernières opérations</h3>
-                <button class="text-button"
-                    onclick="afficherOperations()">Tout voir →</button>
+                <h3>Mes opérations</h3>
             </div>
 
-            <div id="dernieres-operations" class="card">
-                <p class="muted">Aucune opération.</p>
+            <div class="card filtres-card">
+                <div class="filtres-grid">
+                    <div>
+                        <label for="filtre-periode-accueil">Période</label>
+                        <select id="filtre-periode-accueil" onchange="onFiltrePeriodeChange('accueil')">
+                            <option value="mois">Ce mois-ci</option>
+                            <option value="mois-dernier">Mois dernier</option>
+                            <option value="semaine">7 derniers jours</option>
+                            <option value="aujourdhui">Aujourd'hui</option>
+                            <option value="tout">Tout</option>
+                            <option value="personnalise">Période personnalisée…</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label for="filtre-type-accueil">Type</label>
+                        <select id="filtre-type-accueil" onchange="afficherOperationsAccueil()">
+                            <option value="tout">Tous</option>
+                            <option value="revenu">Revenus</option>
+                            <option value="depense">Dépenses</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label for="filtre-compte-accueil">Compte</label>
+                        <select id="filtre-compte-accueil" onchange="afficherOperationsAccueil()">
+                            <option value="tout">Tous</option>
+                            <option value="liquide">Argent liquide</option>
+                            <option value="banque">Banque</option>
+                            <option value="mobile">Mobile Money</option>
+                            <option value="epargne">Épargne</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label for="filtre-categorie-accueil">Catégorie</label>
+                        <select id="filtre-categorie-accueil" onchange="afficherOperationsAccueil()">
+                            <option value="tout">Toutes</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div id="filtre-dates-accueil" class="filtre-dates hidden">
+                    <div>
+                        <label for="filtre-debut-accueil">Du</label>
+                        <input type="date" id="filtre-debut-accueil" onchange="afficherOperationsAccueil()">
+                    </div>
+                    <div>
+                        <label for="filtre-fin-accueil">Au</label>
+                        <input type="date" id="filtre-fin-accueil" onchange="afficherOperationsAccueil()">
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Type</th>
+                                <th>Catégorie</th>
+                                <th>Compte</th>
+                                <th>Montant</th>
+                                <th>Note</th>
+                            </tr>
+                        </thead>
+                        <tbody id="operations-accueil">
+                            <tr><td colspan="6">Aucune opération.</td></tr>
+                        </tbody>
+                        <tfoot>
+                            <tr>
+                                <th colspan="4">TOTAL</th>
+                                <th id="total-operations-accueil">0 Ar</th>
+                                <th></th>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
             </div>
         </section>
     </section>
@@ -220,11 +295,11 @@
         </div>
     </section>
 
-    <!-- HISTORIQUE -->
+    <!-- HISTORIQUE / OPÉRATIONS -->
     <section id="operations-section" class="page hidden">
         <div class="page-heading">
             <p class="eyebrow">TRANSACTIONS</p>
-            <h2>Historique</h2>
+            <h2>Historique complet</h2>
         </div>
 
         <button class="main-button"
@@ -232,7 +307,86 @@
             + Nouvelle opération
         </button>
 
-        <div id="historique" class="card history-card"></div>
+        <div class="card filtres-card">
+            <div class="filtres-grid">
+                <div>
+                    <label for="filtre-periode-ops">Période</label>
+                    <select id="filtre-periode-ops" onchange="onFiltrePeriodeChange('ops')">
+                        <option value="mois">Ce mois-ci</option>
+                        <option value="mois-dernier">Mois dernier</option>
+                        <option value="semaine">7 derniers jours</option>
+                        <option value="aujourdhui">Aujourd'hui</option>
+                        <option value="tout">Tout</option>
+                        <option value="personnalise">Période personnalisée…</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label for="filtre-type-ops">Type</label>
+                    <select id="filtre-type-ops" onchange="afficherOperations()">
+                        <option value="tout">Tous</option>
+                        <option value="revenu">Revenus</option>
+                        <option value="depense">Dépenses</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label for="filtre-compte-ops">Compte</label>
+                    <select id="filtre-compte-ops" onchange="afficherOperations()">
+                        <option value="tout">Tous</option>
+                        <option value="liquide">Argent liquide</option>
+                        <option value="banque">Banque</option>
+                        <option value="mobile">Mobile Money</option>
+                        <option value="epargne">Épargne</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label for="filtre-categorie-ops">Catégorie</label>
+                    <select id="filtre-categorie-ops" onchange="afficherOperations()">
+                        <option value="tout">Toutes</option>
+                    </select>
+                </div>
+            </div>
+
+            <div id="filtre-dates-ops" class="filtre-dates hidden">
+                <div>
+                    <label for="filtre-debut-ops">Du</label>
+                    <input type="date" id="filtre-debut-ops" onchange="afficherOperations()">
+                </div>
+                <div>
+                    <label for="filtre-fin-ops">Au</label>
+                    <input type="date" id="filtre-fin-ops" onchange="afficherOperations()">
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Type</th>
+                            <th>Catégorie</th>
+                            <th>Compte</th>
+                            <th>Montant</th>
+                            <th>Note</th>
+                        </tr>
+                    </thead>
+                    <tbody id="historique-tableau">
+                        <tr><td colspan="6">Aucune opération.</td></tr>
+                    </tbody>
+                    <tfoot>
+                        <tr>
+                            <th colspan="4">TOTAL</th>
+                            <th id="total-operations">0 Ar</th>
+                            <th></th>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+        </div>
     </section>
 
     <!-- COMPTES -->
@@ -298,11 +452,37 @@
             <h3>Répartition des dépenses</h3>
             <div id="barres-recap" class="recap-bars"></div>
         </div>
+
+        <div class="card">
+            <h3>Détail des dépenses du mois</h3>
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Catégorie</th>
+                            <th>Compte</th>
+                            <th>Montant</th>
+                            <th>Note</th>
+                        </tr>
+                    </thead>
+                    <tbody id="detail-depenses-recap">
+                        <tr><td colspan="5">Aucune dépense.</td></tr>
+                    </tbody>
+                    <tfoot>
+                        <tr>
+                            <th colspan="3">TOTAL</th>
+                            <th id="total-detail-recap">0 Ar</th>
+                            <th></th>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+        </div>
     </section>
 
 </main>
 
-<!-- NAVIGATION -->
 <nav class="bottom-nav hidden" id="navigation">
 
     <button class="nav-item active"
@@ -332,7 +512,6 @@
 
 </nav>
 
-<!-- PWA : enregistrement du Service Worker -->
 <script>
 if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => {
