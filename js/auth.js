@@ -1,6 +1,6 @@
 /* ==========================================
    MA POCHE - AUTHENTIFICATION SUPABASE
-   Version 2.0 - Inscription détaillée
+   Version 2.3 - Correction définitive
 ========================================== */
 
 let modeAuth = "login";
@@ -13,7 +13,6 @@ function afficherMessage(message, erreur = false) {
 }
 
 function basculerModeAuth() {
-    const loginFields = document.getElementById("auth-fields-login");
     const registerFields = document.getElementById("auth-fields-register");
     const submit = document.getElementById("auth-submit");
     const toggle = document.getElementById("auth-toggle");
@@ -21,14 +20,12 @@ function basculerModeAuth() {
 
     if (modeAuth === "login") {
         modeAuth = "register";
-        loginFields.classList.add("hidden");
         registerFields.classList.remove("hidden");
         submit.textContent = "Créer mon compte";
         toggle.textContent = "J'ai déjà un compte";
         title.textContent = "Inscription";
     } else {
         modeAuth = "login";
-        loginFields.classList.remove("hidden");
         registerFields.classList.add("hidden");
         submit.textContent = "Se connecter";
         toggle.textContent = "Créer un compte";
@@ -57,16 +54,11 @@ async function appliquerSession(session) {
         navigation.classList.remove("hidden");
         logoutButton.classList.remove("hidden");
 
-        if (typeof chargerDonnees === "function") {
-            await chargerDonnees();
-        }
-
+        if (typeof chargerDonnees === "function") await chargerDonnees();
         await afficherBienvenue();
 
         if (typeof calculerSoldes === "function") calculerSoldes();
-        if (typeof afficherOperationsAccueil === "function") {
-            afficherOperationsAccueil();
-        }
+        if (typeof afficherOperationsAccueil === "function") afficherOperationsAccueil();
     } else {
         window.maPocheSession = null;
         pages.forEach(page => page.classList.add("hidden"));
@@ -99,10 +91,12 @@ async function afficherBienvenue() {
 async function connexion() {
     const email = document.getElementById("auth-email").value.trim();
     const password = document.getElementById("auth-password").value;
+    
     if (!email || !password) {
-        afficherMessage("Veuillez remplir tous les champs.", true);
+        afficherMessage("Veuillez remplir l'e-mail et le mot de passe.", true);
         return;
     }
+    
     afficherMessage("Connexion en cours...");
     try {
         const { data, error } = await window.supabaseClient.auth.signInWithPassword({ email, password });
@@ -122,10 +116,13 @@ async function inscription() {
     const pseudo = document.getElementById("auth-pseudo").value.trim();
     const telephone = document.getElementById("auth-telephone").value.trim();
 
-    if (!email || !password || !nom || !prenom || !pseudo || !telephone) {
-        afficherMessage("Veuillez remplir tous les champs.", true);
-        return;
-    }
+    if (!email) { afficherMessage("Veuillez saisir votre adresse e-mail.", true); return; }
+    if (!password) { afficherMessage("Veuillez saisir votre mot de passe.", true); return; }
+    if (!nom) { afficherMessage("Veuillez saisir votre nom.", true); return; }
+    if (!prenom) { afficherMessage("Veuillez saisir votre prénom.", true); return; }
+    if (!pseudo) { afficherMessage("Veuillez saisir votre pseudo.", true); return; }
+    if (!telephone) { afficherMessage("Veuillez saisir votre numéro de téléphone.", true); return; }
+
     if (password.length < 6) {
         afficherMessage("Le mot de passe doit contenir au moins 6 caractères.", true);
         return;
@@ -146,7 +143,6 @@ async function inscription() {
                     id: data.user.id,
                     nom, prenom, pseudo, telephone, email
                 });
-
             if (profileError) throw profileError;
         }
 
