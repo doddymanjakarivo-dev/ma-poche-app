@@ -1,6 +1,6 @@
 /* ==========================================
    MA POCHE - MOTEUR PRINCIPAL
-   Version 1.3 - Ajout type Ajustement
+   Version 2.0 - Synchronisation Supabase
 ========================================== */
 
 const CATEGORIES = {
@@ -14,21 +14,81 @@ const COMPTES = { liquide: "Argent liquide", banque: "Banque", mobile: "Mobile M
 let operations = [];
 let budgetMensuel = {};
 
-function chargerDonnees() {
+// ==========================================
+// CHARGEMENT DES DONNÉES DEPUIS SUPABASE
+// ==========================================
+async function chargerDonnees() {
+    if (!window.supabaseClient) return;
+    const { data: { user } } = await window.supabaseClient.auth.getUser();
+    if (!user) return;
+
     try {
-        operations = JSON.parse(localStorage.getItem("maPocheOperations")) || [];
-        budgetMensuel = JSON.parse(localStorage.getItem("maPocheBudgets")) || {};
+        const { data: ops, error: errOps } = await window.supabaseClient
+            .from('operations')
+            .select('*')
+            .order('date', { ascending: false });
+        
+        if (errOps) throw errOps;
+        operations = ops || [];
+
+        const { data: budgets, error: errBudgets } = await window.supabaseClient
+            .from('budgets')
+            .select('*');
+        
+        if (errBudgets) throw errBudgets;
+        
+        budgetMensuel = {};
+        (budgets || []).forEach(b => {
+            budgetMensuel[b.mois] = Number(b.montant);
+        });
+
     } catch (erreur) {
-        console.error("Erreur de chargement :", erreur);
-        operations = []; budgetMensuel = {};
+        console.error("Erreur de chargement Supabase :", erreur);
+        operations = [];
+        budgetMensuel = {};
     }
 }
 
-function sauvegarderDonnees() {
-    localStorage.setItem("maPocheOperations", JSON.stringify(operations));
-    localStorage.setItem("maPocheBudgets", JSON.stringify(budgetMensuel));
+// ==========================================
+// SAUVEGARDE VERS SUPABASE
+// ==========================================
+async function sauvegarderOperation(operation) {
+    const { data: { user } } = await window.supabaseClient.auth.getUser();
+    if (!user) throw new Error("Utilisateur non connecté");
+
+    const { error } = await window.supabaseClient
+        .from('operations')
+        .insert({
+            user_id: user.id,
+            type: operation.type,
+            categorie: operation.categorie,
+            montant: operation.montant,
+            signe: operation.signe || 1,
+            compte: operation.compte,
+            date: operation.date,
+            note: operation.note
+        });
+
+    if (error) throw error;
 }
 
+async function sauvegarderBudget(mois, montant) {
+    const { data: { user } } = await window.supabaseClient.auth.getUser();
+    if (!user) throw new Error("Utilisateur non connecté");
+
+    const { error } = await window.supabaseClient
+        .from('budgets')
+        .upsert(
+            { user_id: user.id, mois: mois, montant: montant },
+            { onConflict: 'user_id, mois' }
+        );
+
+    if (error) throw error;
+}
+
+// ==========================================
+// UTILITAIRES
+// ==========================================
 function formatAr(montant) {
     return new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 0 }).format(montant) + " Ar";
 }
@@ -41,7 +101,6 @@ function dateAujourdHui() {
 
 function moisActuel() { return dateAujourdHui().slice(0, 7); }
 
-// Calcule le montant effectif (positif ou négatif) d'une opération
 function montantEffectif(operation) {
     if (operation.type === "revenu") return Math.abs(operation.montant);
     if (operation.type === "depense") return -Math.abs(operation.montant);
@@ -78,6 +137,9 @@ function calculerSoldes() {
     document.getElementById("epargne").textContent = formatAr(epargne);
 }
 
+// ==========================================
+// GESTION DU FORMULAIRE
+// ==========================================
 function changerCategories() {
     const type = document.getElementById("type").value;
     const categorie = document.getElementById("categorie");
@@ -109,7 +171,7 @@ function ouvrirFormulaire(type = "revenu") {
     changerCategories();
 }
 
-function enregistrerOperation() {
+async function enregistrerOperation() {
     const type = document.getElementById("type").value;
     const categorie = document.getElementById("categorie").value;
     const montant = Number(document.getElementById("montant").value);
@@ -134,7 +196,6 @@ function enregistrerOperation() {
     }
 
     const operation = {
-        id: Date.now() + Math.random(),
         type,
         categorie,
         montant: Math.abs(montant),
@@ -144,18 +205,24 @@ function enregistrerOperation() {
         note
     };
 
-    operations.push(operation);
-    sauvegarderDonnees();
+    try {
+        await sauvegarderOperation(operation);
+        await chargerDonnees();
+        calculerSoldes();
+        afficherOperations();
+        alert("Opération enregistrée !");
+        retourAccueil();
+    } catch (error) {
+        alert("Erreur lors de l'enregistrement : " + error.message);
+    }
 
     document.getElementById("montant").value = "";
     document.getElementById("note").value = "";
-
-    calculerSoldes();
-    afficherOperations();
-    alert("Opération enregistrée !");
-    retourAccueil();
 }
 
+// ==========================================
+// AFFICHAGE
+// ==========================================
 function afficherOperations() {
     cacherToutesLesPages();
     document.getElementById("operations-section").classList.remove("hidden");
@@ -209,18 +276,17 @@ function retourAccueil() {
     document.querySelector(".nav-item")?.classList.add("active");
 }
 
-document.addEventListener("DOMContentLoaded", () => {
-    chargerDonnees();
+document.addEventListener("DOMContentLoaded", async () => {
+    await chargerDonnees();
     document.getElementById("date-operation").value = dateAujourdHui();
     changerCategories();
     calculerSoldes();
     afficherOperations();
 });
 
-/* ==========================================
-   FILTRES ET TABLEAUX
-========================================== */
-
+// ==========================================
+// FILTRES ET TABLEAUX
+// ==========================================
 function onFiltrePeriodeChange(prefixe) {
     const valeur = document.getElementById("filtre-periode-" + prefixe).value;
     const dates = document.getElementById("filtre-dates-" + prefixe);
@@ -329,16 +395,14 @@ function afficherOperationsAccueil() {
     genererLignesTableau(filtrerOperations("accueil"), "operations-accueil", "total-operations-accueil");
 }
 
-/* ==========================================
-   RÉCAPITULATIF
-========================================== */
-
+// ==========================================
+// RÉCAPITULATIF
+// ==========================================
 function afficherRecap() {
     const moisInput = document.getElementById("mois-recap");
     let mois = moisInput && moisInput.value ? moisInput.value : moisActuel();
     if (moisInput && !moisInput.value) moisInput.value = mois;
 
-    // On prend toutes les sorties d'argent (dépenses + ajustements négatifs)
     const depensesMois = operations.filter(op => {
         if (!op.date.startsWith(mois)) return false;
         const m = montantEffectif(op);

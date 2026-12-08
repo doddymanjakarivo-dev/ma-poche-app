@@ -9,7 +9,7 @@ function afficherMessage(message, erreur = false) {
     element.style.color = erreur ? "#FF7182" : "#76FFD0";
 }
 
-function appliquerSession(session) {
+async function appliquerSession(session) {
     const authSection = document.getElementById("auth-section");
     const navigation = document.getElementById("navigation");
     const logoutButton = document.getElementById("logout-btn");
@@ -24,11 +24,15 @@ function appliquerSession(session) {
         });
         navigation.classList.remove("hidden");
         logoutButton.classList.remove("hidden");
+
+        // Charger les données depuis Supabase AVANT d'afficher
+        if (typeof chargerDonnees === "function") {
+            await chargerDonnees();
+        }
+
         if (typeof calculerSoldes === "function") calculerSoldes();
-        if (typeof afficherOperations === "function") {
-            afficherOperations();
-            document.getElementById("accueil").classList.remove("hidden");
-            document.getElementById("operations-section").classList.add("hidden");
+        if (typeof afficherOperationsAccueil === "function") {
+            afficherOperationsAccueil();
         }
     } else {
         window.maPocheSession = null;
@@ -50,7 +54,7 @@ async function connexion() {
     try {
         const { data, error } = await window.supabaseClient.auth.signInWithPassword({ email, password });
         if (error) throw error;
-        appliquerSession(data.session);
+        await appliquerSession(data.session);
         afficherMessage("Connexion réussie !");
     } catch (error) {
         afficherMessage(error.message, true);
@@ -76,7 +80,7 @@ async function inscription() {
         });
         if (error) throw error;
         if (data.session) {
-            appliquerSession(data.session);
+            await appliquerSession(data.session);
             afficherMessage("Compte créé avec succès !");
         } else {
             afficherMessage("Compte créé ! Vérifiez votre e-mail pour confirmer votre inscription.");
@@ -90,7 +94,7 @@ async function deconnecter() {
     try {
         const { error } = await window.supabaseClient.auth.signOut();
         if (error) throw error;
-        appliquerSession(null);
+        await appliquerSession(null);
         afficherMessage("Vous êtes déconnecté.");
     } catch (error) {
         afficherMessage(error.message, true);
@@ -107,8 +111,8 @@ document.addEventListener("DOMContentLoaded", async () => {
         afficherMessage(error.message, true);
         return;
     }
-    appliquerSession(data.session);
-    window.supabaseClient.auth.onAuthStateChange((event, session) => {
-        appliquerSession(session);
+    await appliquerSession(data.session);
+    window.supabaseClient.auth.onAuthStateChange(async (event, session) => {
+        await appliquerSession(session);
     });
 });
