@@ -1,6 +1,6 @@
 /* ==========================================
    MA POCHE - AUTHENTIFICATION SUPABASE
-   Version 3.2 - Trigger uniquement (sans insertion manuelle)
+   Version 3.3 - Correction menu profil
 ========================================== */
 
 let modeAuth = "login";
@@ -41,7 +41,7 @@ function soumettreAuth() {
 async function appliquerSession(session) {
     const authSection = document.getElementById("auth-section");
     const navigation = document.getElementById("navigation");
-    const logoutButton = document.getElementById("logout-btn");
+    // Suppression de la ligne logoutButton qui causait l'erreur
     const pages = document.querySelectorAll("main > section");
 
     if (session) {
@@ -52,7 +52,7 @@ async function appliquerSession(session) {
             else page.classList.add("hidden");
         });
         navigation.classList.remove("hidden");
-        logoutButton.classList.remove("hidden");
+        // Suppression de logoutButton.classList.remove("hidden");
 
         if (typeof chargerDonnees === "function") await chargerDonnees();
         await afficherBienvenue();
@@ -64,7 +64,7 @@ async function appliquerSession(session) {
         pages.forEach(page => page.classList.add("hidden"));
         authSection.classList.remove("hidden");
         navigation.classList.add("hidden");
-        logoutButton.classList.add("hidden");
+        // Suppression de logoutButton.classList.add("hidden");
     }
 }
 
@@ -145,8 +145,6 @@ async function inscription() {
         });
         if (error) throw error;
 
-        // L'insertion manuelle a été supprimée, le Trigger s'en occupe.
-
         if (data.session) {
             await appliquerSession(data.session);
             afficherMessage("Compte créé avec succès !");
@@ -202,7 +200,7 @@ document.addEventListener("click", (event) => {
     const avatarBtn = document.getElementById("avatar-btn");
     
     if (menu && !menu.classList.contains("hidden")) {
-        if (!menu.contains(event.target) && !avatarBtn.contains(event.target)) {
+        if (!avatarBtn || (!menu.contains(event.target) && !avatarBtn.contains(event.target))) {
             menu.classList.add("hidden");
         }
     }
