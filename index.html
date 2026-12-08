@@ -23,7 +23,7 @@
 </head>
 
 <body>
-fS
+
 <header class="header">
     <div class="brand">
         <div class="brand-icon">MP</div>
@@ -32,9 +32,16 @@ fS
             <p>VOTRE ARGENT, VOTRE CONTRÔLE</p>
         </div>
     </div>
-    <button id="logout-btn" class="secondary-button hidden"
-        onclick="deconnecter()">Déconnexion</button>
-    <div class="avatar">MP</div>
+    
+    <!-- Le bouton MP devient un bouton rond cliquable -->
+    <button id="avatar-btn" class="avatar" onclick="toggleMenuProfil()">MP</button>
+    
+    <!-- Menu caché qui apparaît au clic sur MP -->
+    <div id="menu-profil" class="menu-profil hidden">
+        <button onclick="deconnecter()" class="logout-menu-btn">
+            Déconnexion
+        </button>
+    </div>
 </header>
 
 <main class="container">

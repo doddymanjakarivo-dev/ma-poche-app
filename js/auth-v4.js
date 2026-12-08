@@ -184,3 +184,26 @@ document.addEventListener("DOMContentLoaded", async () => {
         await appliquerSession(session);
     });
 });
+
+
+/* ==========================================
+   MENU DU PROFIL (BOUTON MP)
+========================================== */
+function toggleMenuProfil() {
+    const menu = document.getElementById("menu-profil");
+    if (menu) {
+        menu.classList.toggle("hidden");
+    }
+}
+
+// Fermer le menu si on clique ailleurs sur la page
+document.addEventListener("click", (event) => {
+    const menu = document.getElementById("menu-profil");
+    const avatarBtn = document.getElementById("avatar-btn");
+    
+    if (menu && !menu.classList.contains("hidden")) {
+        if (!menu.contains(event.target) && !avatarBtn.contains(event.target)) {
+            menu.classList.add("hidden");
+        }
+    }
+});

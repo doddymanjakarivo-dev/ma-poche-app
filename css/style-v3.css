@@ -746,3 +746,67 @@ tfoot th {
     animation: welcomeSlide 1.2s cubic-bezier(0.34, 1.56, 0.64, 1) forwards,
                shine 3s linear infinite;
 }
+
+
+/* ==========================================
+   BOUTON AVATAR ROND ET MENU PROFIL
+========================================== */
+
+.avatar {
+    background: var(--green, #00E69A); /* La couleur de fond verte */
+    color: #07110D; /* Texte foncé pour contraster */
+    border: none;
+    border-radius: 50%; /* Rend le bouton parfaitement rond */
+    width: 40px;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+    font-size: 14px;
+    cursor: pointer;
+    position: relative;
+    transition: transform 0.2s ease;
+    box-shadow: 0 2px 8px rgba(0, 230, 154, 0.4);
+}
+
+.avatar:hover {
+    transform: scale(1.05);
+}
+
+/* Menu déroulant */
+.menu-profil {
+    position: absolute;
+    top: 60px; /* Juste en dessous du header */
+    right: 20px;
+    background: #0B1A14; /* Fond sombre assorti au thème */
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 12px;
+    padding: 8px;
+    z-index: 1000;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
+    animation: slideDown 0.2s ease-out;
+}
+
+@keyframes slideDown {
+    from { opacity: 0; transform: translateY(-10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.logout-menu-btn {
+    background: transparent;
+    color: #FF6376; /* Couleur rouge pour la déconnexion */
+    border: none;
+    padding: 10px 20px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    border-radius: 8px;
+    width: 100%;
+    text-align: left;
+    transition: background 0.2s;
+}
+
+.logout-menu-btn:hover {
+    background: rgba(255, 99, 118, 0.1);
+}
