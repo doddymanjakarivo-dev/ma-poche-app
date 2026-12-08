@@ -15,7 +15,7 @@
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="js/supabase.js" defer></script>
-    <script src="js/app.js" defer></script>
+    <script src="js/app-v2.js" defer></script>
     <script src="js/auth.js" defer></script>
 </head>
 
@@ -102,36 +102,6 @@
             </div>
             <span class="big-icon">💰</span>
         </div>
-
-        <section class="section">
-            <div class="section-heading">
-                <h3>Mon budget</h3>
-            </div>
-
-            <div class="card">
-                <label for="budget-saisie">Budget mensuel en Ariary</label>
-                <input type="number" id="budget-saisie"
-                    min="1" placeholder="Exemple : 500000">
-
-                <button class="main-button full-button"
-                    onclick="enregistrerBudget()">
-                    Enregistrer mon budget
-                </button>
-
-                <div class="budget-line">
-                    <span>Budget restant</span>
-                    <strong id="reste-budget">Non défini</strong>
-                </div>
-
-                <div class="progress">
-                    <div class="progress-fill" id="progression"></div>
-                </div>
-
-                <p id="budget-info" class="muted">
-                    Définissez votre budget mensuel.
-                </p>
-            </div>
-        </section>
 
         <section class="section">
             <h3>Actions rapides</h3>
