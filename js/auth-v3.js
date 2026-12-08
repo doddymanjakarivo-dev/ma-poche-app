@@ -76,7 +76,7 @@ async function afficherBienvenue() {
         .from('profiles')
         .select('pseudo, prenom')
         .eq('id', user.id)
-        .single();
+        .maybeSingle();
 
     const bienvenue = document.getElementById("bienvenue-message");
     if (bienvenue && profile) {
