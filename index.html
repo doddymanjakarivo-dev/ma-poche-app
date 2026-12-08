@@ -115,6 +115,10 @@
                     <span>💸</span>Ajouter une dépense
                 </button>
 
+                <button onclick="ouvrirFormulaire('ajustement')">
+                    <span>⚖️</span>Faire un ajustement
+                </button>
+
                 <button onclick="afficherOperations()">
                     <span>📋</span>Historique
                 </button>
@@ -151,6 +155,7 @@
                             <option value="tout">Tous</option>
                             <option value="revenu">Revenus</option>
                             <option value="depense">Dépenses</option>
+                            <option value="ajustement">Ajustements</option>
                         </select>
                     </div>
 
@@ -229,7 +234,22 @@
             <select id="type" onchange="changerCategories()">
                 <option value="revenu">Revenu</option>
                 <option value="depense">Dépense</option>
+                <option value="ajustement">Ajustement</option>
             </select>
+
+            <div id="sens-ajustement" class="hidden">
+                <label>Sens de l'ajustement</label>
+                <div style="display:flex;gap:1.5rem;margin-top:0.4rem;">
+                    <label style="display:flex;align-items:center;gap:0.4rem;cursor:pointer;">
+                        <input type="radio" name="sens" value="positif" checked>
+                        Ajouter (+)
+                    </label>
+                    <label style="display:flex;align-items:center;gap:0.4rem;cursor:pointer;">
+                        <input type="radio" name="sens" value="negatif">
+                        Retirer (-)
+                    </label>
+                </div>
+            </div>
 
             <label for="categorie">Catégorie</label>
             <select id="categorie"></select>
@@ -297,6 +317,7 @@
                         <option value="tout">Tous</option>
                         <option value="revenu">Revenus</option>
                         <option value="depense">Dépenses</option>
+                        <option value="ajustement">Ajustements</option>
                     </select>
                 </div>
 
