@@ -1,6 +1,6 @@
 /* ==========================================
    MA POCHE - MOTEUR PRINCIPAL
-   Version 2.3 - Récapitulatif des revenus
+   Version 2.4 - Notifications dynamiques
 ========================================== */
 
 const CATEGORIES = {
@@ -18,6 +18,28 @@ const COMPTES = {
 
 let operations = [];
 let budgetMensuel = {};
+
+// ==========================================
+// NOTIFICATION DYNAMIQUE (TOAST)
+// ==========================================
+function afficherNotification(message, estErreur = false) {
+    const toast = document.createElement("div");
+    toast.className = "toast" + (estErreur ? " error" : "");
+    
+    const icone = estErreur ? "❌" : "✅";
+    toast.innerHTML = `<span>${icone}</span> <span>${message}</span>`;
+    
+    document.body.appendChild(toast);
+    
+    // Animation d'apparition
+    setTimeout(() => toast.classList.add("show"), 10);
+    
+    // Disparition après 3 secondes
+    setTimeout(() => {
+        toast.classList.remove("show");
+        setTimeout(() => toast.remove(), 400);
+    }, 3000);
+}
 
 // ==========================================
 // CHARGEMENT DES DONNÉES DEPUIS SUPABASE
@@ -187,12 +209,12 @@ async function enregistrerOperation() {
     const note = document.getElementById("note").value.trim();
 
     if (!Number.isFinite(montant) || montant <= 0) {
-        alert("Veuillez saisir un montant valide.");
+        afficherNotification("Veuillez saisir un montant valide.", true);
         return;
     }
 
     if (!date || date > dateAujourdHui()) {
-        alert("Veuillez saisir une date valide.");
+        afficherNotification("Veuillez saisir une date valide.", true);
         return;
     }
 
@@ -217,11 +239,12 @@ async function enregistrerOperation() {
         await chargerDonnees();
         calculerSoldes();
         afficherOperations();
-        afficherResumeRevenus(); // Mise à jour du résumé des revenus
-        alert("Opération enregistrée !");
+        afficherResumeRevenus();
+        
+        afficherNotification("Opération enregistrée avec succès !");
         retourAccueil();
     } catch (error) {
-        alert("Erreur lors de l'enregistrement : " + error.message);
+        afficherNotification("Erreur : " + error.message, true);
     }
 
     document.getElementById("montant").value = "";
@@ -399,7 +422,7 @@ function genererLignesTableau(liste, tbodyId, totalId) {
 }
 
 function afficherOperationsAccueil() {
-    afficherResumeRevenus(); // Ajout de l'appel ici
+    afficherResumeRevenus();
     remplirFiltreCategories("accueil");
     genererLignesTableau(filtrerOperations("accueil"), "operations-accueil", "total-operations-accueil");
 }
