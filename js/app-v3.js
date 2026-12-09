@@ -1,6 +1,6 @@
 /* ==========================================
    MA POCHE - MOTEUR PRINCIPAL
-   Version 2.2 - Sens sur les revenus
+   Version 2.3 - Récapitulatif des revenus
 ========================================== */
 
 const CATEGORIES = {
@@ -107,10 +107,7 @@ function dateAujourdHui() {
 function moisActuel() { return dateAujourdHui().slice(0, 7); }
 
 function montantEffectif(operation) {
-    // Si c'est une dépense, c'est toujours négatif
     if (operation.type === "depense") return -Math.abs(operation.montant);
-    
-    // Pour les revenus et ajustements, on regarde le signe (1 = +, -1 = -)
     if (operation.type === "revenu" || operation.type === "ajustement") {
         return operation.signe === -1 ? -Math.abs(operation.montant) : Math.abs(operation.montant);
     }
@@ -162,7 +159,6 @@ function changerCategories() {
     });
 
     if (sensDiv) {
-        // Afficher le sens pour les ajustements ET les revenus
         if (type === "ajustement" || type === "revenu") {
             sensDiv.classList.remove("hidden");
         } else {
@@ -201,7 +197,6 @@ async function enregistrerOperation() {
     }
 
     let signe = 1;
-    // Gérer le signe pour les ajustements ET les revenus
     if (type === "ajustement" || type === "revenu") {
         const sensChecked = document.querySelector('input[name="sens"]:checked');
         if (sensChecked && sensChecked.value === "negatif") signe = -1;
@@ -222,6 +217,7 @@ async function enregistrerOperation() {
         await chargerDonnees();
         calculerSoldes();
         afficherOperations();
+        afficherResumeRevenus(); // Mise à jour du résumé des revenus
         alert("Opération enregistrée !");
         retourAccueil();
     } catch (error) {
@@ -403,12 +399,68 @@ function genererLignesTableau(liste, tbodyId, totalId) {
 }
 
 function afficherOperationsAccueil() {
+    afficherResumeRevenus(); // Ajout de l'appel ici
     remplirFiltreCategories("accueil");
     genererLignesTableau(filtrerOperations("accueil"), "operations-accueil", "total-operations-accueil");
 }
 
 // ==========================================
-// RÉCAPITULATIF
+// RÉCAPITULATIF DES REVENUS
+// ==========================================
+function afficherResumeRevenus() {
+    const container = document.getElementById("resume-revenus-content");
+    if (!container) return;
+
+    const moisCourant = moisActuel();
+    
+    const revenusMois = operations.filter(op => {
+        if (op.type !== "revenu" || !op.date.startsWith(moisCourant)) return false;
+        if (op.signe === -1) return false; 
+        return true;
+    });
+
+    if (revenusMois.length === 0) {
+        container.innerHTML = '<p class="muted">Aucun revenu enregistré ce mois-ci.</p>';
+        return;
+    }
+
+    let totalGlobal = 0;
+    const parCategorie = {};
+    const parCompte = {};
+
+    revenusMois.forEach(op => {
+        const m = Math.abs(op.montant);
+        totalGlobal += m;
+        
+        if (!parCategorie[op.categorie]) parCategorie[op.categorie] = 0;
+        parCategorie[op.categorie] += m;
+
+        if (!parCompte[op.compte]) parCompte[op.compte] = 0;
+        parCompte[op.compte] += m;
+    });
+
+    let html = `<h2 style="margin-bottom: 1rem; color: #76FFD0;">Total : ${formatAr(totalGlobal)}</h2>`;
+    
+    html += `<h4 style="margin-top: 1rem; color: #ccc; font-size: 0.9rem;">Par catégorie</h4>`;
+    html += `<table style="width: 100%; font-size: 0.9rem; margin-bottom: 1rem;">`;
+    for (const [cat, montant] of Object.entries(parCategorie).sort((a,b) => b[1]-a[1])) {
+        html += `<tr><td>${cat}</td><td style="text-align:right; color:#00E69A">${formatAr(montant)}</td></tr>`;
+    }
+    html += `</table>`;
+
+    html += `<h4 style="margin-top: 1rem; color: #ccc; font-size: 0.9rem;">Par compte</h4>`;
+    html += `<table style="width: 100%; font-size: 0.9rem;">`;
+    for (const [compte, montant] of Object.entries(parCompte).sort((a,b) => b[1]-a[1])) {
+        const nomCompte = COMPTES[compte] || compte;
+        html += `<tr><td>${nomCompte}</td><td style="text-align:right; color:#00E69A">${formatAr(montant)}</td></tr>`;
+    }
+    html += `</table>`;
+
+    container.innerHTML = html;
+}
+
+// ==========================================
+// RÉCAPITULATIF GÉNÉRAL (Onglet Récap)
 // ==========================================
 function afficherRecap() {
     const moisInput = document.getElementById("mois-recap");
