@@ -1,6 +1,6 @@
 /* ==========================================
    MA POCHE - MOTEUR PRINCIPAL
-   Version 2.1 - Synchronisation Supabase
+   Version 2.2 - Sens sur les revenus
 ========================================== */
 
 const CATEGORIES = {
@@ -9,13 +9,11 @@ const CATEGORIES = {
     ajustement: ["Correction", "Erreur de saisie", "Autre ajustement"]
 };
 
-// Ajout du compte "revenu" pour les ajustements
 const COMPTES = { 
     liquide: "Argent liquide", 
     banque: "Banque", 
     mobile: "Mobile Money", 
-    epargne: "Épargne",
-    revenu: "Revenu (correction)" 
+    epargne: "Épargne"
 };
 
 let operations = [];
@@ -109,9 +107,11 @@ function dateAujourdHui() {
 function moisActuel() { return dateAujourdHui().slice(0, 7); }
 
 function montantEffectif(operation) {
-    if (operation.type === "revenu") return Math.abs(operation.montant);
+    // Si c'est une dépense, c'est toujours négatif
     if (operation.type === "depense") return -Math.abs(operation.montant);
-    if (operation.type === "ajustement") {
+    
+    // Pour les revenus et ajustements, on regarde le signe (1 = +, -1 = -)
+    if (operation.type === "revenu" || operation.type === "ajustement") {
         return operation.signe === -1 ? -Math.abs(operation.montant) : Math.abs(operation.montant);
     }
     return 0;
@@ -150,7 +150,7 @@ function calculerSoldes() {
 function changerCategories() {
     const type = document.getElementById("type").value;
     const categorie = document.getElementById("categorie");
-    const sensDiv = document.getElementById("sens-ajustement");
+    const sensDiv = document.getElementById("sens-operation");
 
     categorie.innerHTML = "";
 
@@ -162,8 +162,12 @@ function changerCategories() {
     });
 
     if (sensDiv) {
-        if (type === "ajustement") sensDiv.classList.remove("hidden");
-        else sensDiv.classList.add("hidden");
+        // Afficher le sens pour les ajustements ET les revenus
+        if (type === "ajustement" || type === "revenu") {
+            sensDiv.classList.remove("hidden");
+        } else {
+            sensDiv.classList.add("hidden");
+        }
     }
 }
 
@@ -197,7 +201,8 @@ async function enregistrerOperation() {
     }
 
     let signe = 1;
-    if (type === "ajustement") {
+    // Gérer le signe pour les ajustements ET les revenus
+    if (type === "ajustement" || type === "revenu") {
         const sensChecked = document.querySelector('input[name="sens"]:checked');
         if (sensChecked && sensChecked.value === "negatif") signe = -1;
     }
