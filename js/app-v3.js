@@ -1,6 +1,6 @@
 /* ==========================================
    MA POCHE - MOTEUR PRINCIPAL
-   Version 2.0 - Synchronisation Supabase
+   Version 2.1 - Synchronisation Supabase
 ========================================== */
 
 const CATEGORIES = {
@@ -9,7 +9,14 @@ const CATEGORIES = {
     ajustement: ["Correction", "Erreur de saisie", "Autre ajustement"]
 };
 
-const COMPTES = { liquide: "Argent liquide", banque: "Banque", mobile: "Mobile Money", epargne: "Épargne" };
+// Ajout du compte "revenu" pour les ajustements
+const COMPTES = { 
+    liquide: "Argent liquide", 
+    banque: "Banque", 
+    mobile: "Mobile Money", 
+    epargne: "Épargne",
+    revenu: "Revenu (correction)" 
+};
 
 let operations = [];
 let budgetMensuel = {};
