@@ -11,13 +11,11 @@
     <link rel="icon" type="image/png" sizes="512x512" href="./icon-512.png">
     <link rel="apple-touch-icon" href="./icon-192.png">
 
-    <!-- Lien vers le nouveau CSS v3 -->
     <link rel="stylesheet" href="css/style-v3.css">
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="js/supabase.js" defer></script>
     
-    <!-- Liens vers les nouveaux JS v3 -->
     <script src="js/app-v3.js" defer></script>
     <script src="js/auth-v4.js" defer></script>
 </head>
@@ -33,10 +31,8 @@
         </div>
     </div>
     
-    <!-- Le bouton MP devient un bouton rond cliquable -->
     <button id="avatar-btn" class="avatar" onclick="toggleMenuProfil()">MP</button>
     
-    <!-- Menu caché qui apparaît au clic sur MP -->
     <div id="menu-profil" class="menu-profil hidden">
         <button onclick="deconnecter()" class="logout-menu-btn">
             Déconnexion
@@ -57,7 +53,6 @@
         <div class="card form-card">
             <h3 id="auth-title">Connexion</h3>
 
-            <!-- L'email et le mot de passe sont TOUJOURS visibles -->
             <label for="auth-email">Adresse e-mail</label>
             <input type="email" id="auth-email"
                 placeholder="votre@email.com" autocomplete="email">
@@ -67,7 +62,6 @@
                 placeholder="Votre mot de passe"
                 autocomplete="current-password">
 
-            <!-- Ces champs n'apparaissent qu'en mode Inscription -->
             <div id="auth-fields-register" class="hidden">
                 <label for="auth-nom">Nom</label>
                 <input type="text" id="auth-nom" placeholder="Votre nom">
@@ -105,55 +99,33 @@
             <p>Voici la situation de vos finances.</p>
         </div>
 
-        <div class="balance-card">
+        <!-- CARTE SOLDE (Cliquable) -->
+        <div class="balance-card" onclick="afficherComptes()" style="cursor: pointer;">
             <p class="eyebrow">SOLDE DISPONIBLE</p>
             <h2 id="solde">0 Ar</h2>
 
             <div class="balance-details">
-                <div>
+                <!-- Ligne Revenus (Cliquable) -->
+                <div onclick="event.stopPropagation(); ouvrirFormulaire('revenu')" style="cursor: pointer;">
                     <span>Revenus du mois</span>
                     <strong id="revenus">0 Ar</strong>
                 </div>
-                <div>
+                <!-- Ligne Dépenses (Cliquable) -->
+                <div onclick="event.stopPropagation(); ouvrirFormulaire('depense')" style="cursor: pointer;">
                     <span>Dépenses du mois</span>
                     <strong id="depenses">0 Ar</strong>
                 </div>
             </div>
         </div>
 
-        <div class="savings-card">
+        <!-- CARTE ÉPARGNE (Cliquable) -->
+        <div class="savings-card" onclick="ouvrirFormulaire('ajustement')" style="cursor: pointer;">
             <div>
                 <p>ÉPARGNE TOTALE</p>
                 <h2 id="epargne">0 Ar</h2>
             </div>
             <span class="big-icon">💰</span>
         </div>
-
-        <section class="section">
-            <h3>Actions rapides</h3>
-
-            <div class="quick-actions">
-                <button onclick="ouvrirFormulaire('revenu')">
-                    <span>💵</span>Ajouter un revenu
-                </button>
-
-                <button onclick="ouvrirFormulaire('depense')">
-                    <span>💸</span>Ajouter une dépense
-                </button>
-
-                <button onclick="ouvrirFormulaire('ajustement')">
-                    <span>⚖️</span>Faire un ajustement
-                </button>
-
-                <button onclick="afficherOperations()">
-                    <span>📋</span>Historique
-                </button>
-
-                <button onclick="afficherComptes()">
-                    <span>🏦</span>Trésorerie
-                </button>
-            </div>
-        </section>
 
         <!-- TABLEAU COMPLET DES OPÉRATIONS (Accueil) -->
         <section class="section">
